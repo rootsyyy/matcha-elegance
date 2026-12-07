@@ -1012,8 +1012,9 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 <!-- ─── Airtable Abandoned Checkout Tracker ─────────────────────────────── -->
 <script>
 (function () {
-  const TOKEN = ['patJvsyA4lg', 'OoEONO.c66591848837e7628c74b738a2c7163d9fbd92094a4183b70774b5fdeb674bbf'].join('');
-  const URL   = 'https://api.airtable.com/v0/appuIQgROKf4OPTKA/tblMnjGoupsJdQe3V';
+  // Les appels passent par la fonction serverless /api/checkout-tracker,
+  // qui détient seule l'accès à Airtable.
+  const URL = '/api/checkout-tracker';
 
   let recordId   = null;
   let captured   = false;
@@ -1038,7 +1039,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
     fetch(URL, {
       method:  'POST',
-      headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify(getFields('À rappeler'))
     })
     .then(r => r.json())
@@ -1050,10 +1051,10 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     if (converted || !recordId) return;
     converted = true;
 
-    fetch(URL + '/' + recordId, {
+    fetch(URL, {
       method:  'PATCH',
-      headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
-      body:    JSON.stringify(getFields('Converti'))
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(Object.assign({ id: recordId }, getFields('Converti')))
     }).catch(() => {});
   }
 
