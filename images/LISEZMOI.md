@@ -1,21 +1,12 @@
 # Photos du site
 
-## Photo du sachet (à fournir)
+| Fichier | Utilisé dans `index.html` |
+|---|---|
+| `sachet-matcha-30g.jpg` | Haut de page (hero), fiche produit, vignettes des kits « Nos offres » |
+| `fouet-matcha.jpg` | Vignettes du Kit Découverte et du Kit Rituel, carte « Fouet à matcha en bambou » |
 
-Déposez ici la photo du sachet de 30 g sous le nom :
+Pour changer une photo, remplacez le fichier en gardant le même nom.
 
-- `sachet-matcha-30g.jpg` (ou `sachet-matcha-30g.png`, ou `sachet-matcha-30g.webp`)
-
-Elle remplace automatiquement, dans `index.html`, les deux photos intégrées qui
-montrent encore l'ancien pot :
-
-| Section | Classe | Taille affichée (ordinateur / mobile) |
-|---|---|---|
-| Haut de page (hero) | `hero-product-img` | ~467 × 467 px / ~280 × 280 px |
-| Fiche produit | `product-photo` | ~423 × 423 px / ~156 × 156 px |
-
-Conseils :
-
-- photo **carrée**, au moins **1000 × 1000 px**, sachet centré ;
-- fond clair ou transparent (PNG) : le site pose déjà un fond vert dégradé ;
-- moins de 300 Ko si possible (JPG ou WebP), pour un chargement rapide sur mobile.
+Conseils : photo **carrée** (1024 × 1024 px), produit centré, fond blanc cassé
+`#F6F4EF` (le site utilise la même couleur autour des photos), moins de 300 Ko
+(JPG) pour un chargement rapide sur mobile.
