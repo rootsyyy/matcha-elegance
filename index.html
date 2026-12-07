@@ -944,6 +944,23 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 });
 </script>
 
+<!-- ─── Photo produit (sachet) ──────────────────────────────────────────── -->
+<!-- Déposer images/sachet-matcha-30g.jpg (ou .png / .webp) : la photo remplace
+     automatiquement l'image intégrée du hero et de la fiche produit. -->
+<script>
+(function () {
+  const files = ['images/sachet-matcha-30g.jpg', 'images/sachet-matcha-30g.png', 'images/sachet-matcha-30g.webp'];
+  function tryNext(i) {
+    if (i >= files.length) return; // aucun fichier : on garde l'image intégrée
+    const img = new Image();
+    img.onload = () => document.querySelectorAll('.hero-product-img, .product-photo').forEach(el => { el.src = files[i]; });
+    img.onerror = () => tryNext(i + 1);
+    img.src = files[i];
+  }
+  tryNext(0);
+})();
+</script>
+
 <!-- ─── Airtable Abandoned Checkout Tracker ─────────────────────────────── -->
 <script>
 (function () {
