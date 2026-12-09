@@ -1,6 +1,7 @@
 // Fonction serverless Vercel : relais entre le site et Airtable pour le suivi
 // des paniers abandonnés. Le jeton Airtable reste côté serveur (variables
-// d'environnement AIRTABLE_TOKEN, AIRTABLE_BASE, AIRTABLE_TABLE).
+// d'environnement AIRTABLE_TOKEN). La base et la table ne sont pas secrètes :
+// elles ont une valeur par défaut, surchargeable par AIRTABLE_BASE / AIRTABLE_TABLE.
 //
 //   POST  { fields }      -> crée une ligne « À rappeler », renvoie { id }
 //   PATCH { id, fields }  -> passe la ligne en « Converti », renvoie { ok: true }
@@ -68,8 +69,10 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { error: 'Méthode non autorisée' });
   }
 
-  const { AIRTABLE_TOKEN, AIRTABLE_BASE, AIRTABLE_TABLE } = process.env;
-  if (!AIRTABLE_TOKEN || !AIRTABLE_BASE || !AIRTABLE_TABLE) {
+  const AIRTABLE_TOKEN = process.env.AIRTABLE_TOKEN;
+  const AIRTABLE_BASE  = process.env.AIRTABLE_BASE  || 'appuIQgROKf4OPTKA';
+  const AIRTABLE_TABLE = process.env.AIRTABLE_TABLE || 'tblMnjGoupsJdQe3V';
+  if (!AIRTABLE_TOKEN) {
     console.error('checkout-tracker: configuration Airtable manquante');
     return send(res, 500, { error: 'Configuration manquante' });
   }
