@@ -958,6 +958,15 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
     date: new Date().toLocaleString('fr-SN', { timeZone: 'Africa/Dakar' }),
   };
 
+  // META — identifiants navigateur + eventID partagé (déduplication navigateur/serveur)
+  const _ck = (n) => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  let _fbc = _ck('_fbc');
+  if (!_fbc) { const _fb = new URLSearchParams(location.search).get('fbclid'); if (_fb) _fbc = 'fb.1.' + Date.now() + '.' + _fb; }
+  const leadEventID = 'lead_' + Date.now() + '_' + Math.random().toString(36).substr(2,9);
+  data.fbp = _ck('_fbp');
+  data.fbc = _fbc;
+  data.eventId = leadEventID;
+
   // Générer un eventID stable et unique par commande (basé sur téléphone + timestamp)
   const orderEventID = 'pur_' + data.phone.replace(/\D/g,'') + '_' + Date.now();
 
@@ -981,6 +990,11 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
       currency: 'XOF',
       value: data.total
     }, {eventID: 'api_' + data.phone.replace(/\D/g,'') + '_' + Date.now()});
+  }
+
+  // META PIXEL — Lead (même eventID que l'envoi serveur)
+  if (typeof fbq !== 'undefined') {
+    try { fbq('track', 'Lead', { content_name: data.offre, currency: 'XOF', value: data.total, num_items: data.qty + data.fouet }, {eventID: leadEventID}); } catch(e) {}
   }
 
   await sendToGoogleSheets(data);
