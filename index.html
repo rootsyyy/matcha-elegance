@@ -697,14 +697,9 @@ src="https://www.facebook.com/tr?id=1520135626781254&ev=PageView&noscript=1"
             <span class="error-msg">Veuillez entrer un numéro valide.</span>
           </div>
           <div class="form-group">
-            <label class="form-label" for="city">Ville / Quartier <span>*</span></label>
-            <input class="form-input" type="text" id="city" placeholder="Ex: Dakar, Thiès, Saint-Louis..." autocomplete="address-level2">
-            <span class="error-msg">Veuillez entrer votre ville.</span>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="address">Quartier / Point de repère <span>*</span></label>
-            <input class="form-input" type="text" id="address" placeholder="Ex: HLM Grand Yoff, près de la mosquée" autocomplete="street-address">
-            <span class="error-msg">Veuillez entrer votre adresse complète.</span>
+            <label class="form-label" for="address">Adresse de livraison <span>*</span></label>
+            <input class="form-input" type="text" id="address" placeholder="Ex: Dakar, HLM Grand Yoff, près de la mosquée" autocomplete="street-address">
+            <span class="error-msg">Indiquez votre ville, quartier et un point de repère.</span>
           </div>
           <div class="form-separator">Quantité & Total</div>
           <div class="qty-row">
@@ -915,7 +910,6 @@ function validateAll() {
   return [
     validateField('fullName', v => v.length >= 3),
     validateField('phone',    v => /^[\d\s\+\-]{7,}$/.test(v)),
-    validateField('city',     v => v.length >= 2),
     validateField('address',  v => v.length >= 5),
   ].every(Boolean);
 }
@@ -951,7 +945,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   const data = {
     name: document.getElementById('fullName').value.trim(),
     phone: document.getElementById('phone').value.trim(),
-    city: document.getElementById('city').value.trim(),
+    city: document.getElementById('address').value.split(',')[0].trim(),
     address: document.getElementById('address').value.trim(),
     qty, fouet: withWhisk ? 1 : 0, offre: getOfferName(qty) || 'À l\'unité',
     unitPrice: qty ? getPrice(qty, false) / qty : 0, total: getPrice(qty),
@@ -967,13 +961,10 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   data.fbc = _fbc;
   data.eventId = leadEventID;
 
-  // Générer un eventID stable et unique par commande (basé sur téléphone + timestamp)
-  const orderEventID = 'pur_' + data.phone.replace(/\D/g,'') + '_' + Date.now();
-
   // META PIXEL — Advanced Matching : réinitialise le pixel avec les données utilisateur hashées
   if (typeof fbq !== 'undefined' && typeof buildAdvancedMatchingData === 'function') {
     try {
-      const advancedData = await buildAdvancedMatchingData(data.name, data.phone, data.city);
+      const advancedData = await buildAdvancedMatchingData(data.name, data.phone, data.address.includes(',') ? data.city : '');
       fbq('init', '1520135626781254', advancedData);
     } catch(e) { /* silent — advanced matching non bloquant */ }
   }
@@ -1003,23 +994,9 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   const ss = document.getElementById('successState');
   ss.classList.add('show');
   document.getElementById('successDetail').innerHTML =
-    `<strong>Récapitulatif :</strong><br>📦 ${[data.qty ? data.qty + ' sachet' + (data.qty > 1 ? 's' : '') + ' de 30 g' : '', data.fouet ? '1 fouet à matcha' : ''].filter(Boolean).join(' + ')}${getOfferName(data.qty) ? ' (' + data.offre + ')' : ''} = <strong>${data.total.toLocaleString()} FCFA</strong><br>👤 ${data.name} — 📞 ${data.phone}<br>📍 ${data.city} — ${data.address}`;
+    `<strong>Récapitulatif :</strong><br>📦 ${[data.qty ? data.qty + ' sachet' + (data.qty > 1 ? 's' : '') + ' de 30 g' : '', data.fouet ? '1 fouet à matcha' : ''].filter(Boolean).join(' + ')}${getOfferName(data.qty) ? ' (' + data.offre + ')' : ''} = <strong>${data.total.toLocaleString()} FCFA</strong><br>👤 ${data.name} — 📞 ${data.phone}<br>📍 ${data.address}`;
   ss.scrollIntoView({ behavior:'smooth', block:'center' });
   showToast('🎉 Commande confirmée ! Préparez la monnaie.', 10000);
-
-  // META PIXEL — Purchase (une seule fois, eventID stable)
-  if (typeof fbq !== 'undefined') {
-    const content = getPixelContent(data.qty, !!data.fouet);
-    fbq('track', 'Purchase', {
-      content_name: content.name,
-      content_ids: content.ids,
-      contents: content.contents,
-      content_type: 'product',
-      currency: 'XOF',
-      value: data.total,
-      num_items: data.qty + data.fouet
-    }, {eventID: orderEventID});
-  }
 });
 </script>
 
@@ -1039,7 +1016,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
       fields: {
         'Nom':       (document.getElementById('fullName')?.value || '').trim(),
         'Téléphone': (document.getElementById('phone')?.value    || '').trim(),
-        'Ville':     (document.getElementById('city')?.value     || '').trim(),
+        'Ville':     (document.getElementById('address')?.value.split(',')[0] || '').trim(),
         'Date':      new Date().toISOString().split('T')[0],
         'Statut':    statut
       }
